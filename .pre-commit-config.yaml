@@ -1,8 +1,9 @@
 # Установка:      poetry run pre-commit install --install-hooks
 # Проверка всех:  poetry run pre-commit run --all-files
 
-default_language_version:
-  python: python3.12
+# У себя в проекте можно зафиксировать версию интерпретатора:
+# default_language_version:
+#   python: python3.12
 
 repos:
   # --- базовые проверки файлов -------------------------------------------
@@ -34,7 +35,13 @@ repos:
     hooks:
       - id: mypy
         files: ^src/
-        additional_dependencies: ["pydantic>=2.14"]
+        # mypy запускается в изолированном окружении — стабы и рантайм-зависимости
+        # (для pydantic-settings и loguru) нужно перечислить явно.
+        additional_dependencies:
+          - pydantic>=2.14
+          - pydantic-settings>=2.16
+          - pandas-stubs
+          - loguru>=0.7
         args: ["--config-file=pyproject.toml"]
 
   # --- ML-специфика: Jupyter notebooks -----------------------------------
