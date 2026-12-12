@@ -1,0 +1,51 @@
+# Установка:      poetry run pre-commit install --install-hooks
+# Проверка всех:  poetry run pre-commit run --all-files
+
+default_language_version:
+  python: python3.12
+
+repos:
+  # --- базовые проверки файлов -------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]      # артефакты > 1 МБ не должны попадать в git
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        args: ["--branch", "main", "--branch", "master"]
+
+  # --- линтер и форматтер ------------------------------------------------
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  # --- тип-чекер ----------------------------------------------------------
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        files: ^src/
+        additional_dependencies: ["pydantic>=2.14"]
+        args: ["--config-file=pyproject.toml"]
+
+  # --- ML-специфика: Jupyter notebooks -----------------------------------
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout             # убирает outputs из ноутбуков перед коммитом
+
+exclude: |
+  (?x)^(
+      data/|
+      artifacts/|
+      \.venv/
+  )
